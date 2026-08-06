@@ -13,6 +13,7 @@ import {
   type SliderInventory
 } from "./sliderCatalog";
 import { HPH_BASELINE_FACTORS, responseGainForHead } from "./hphCalibration";
+import type { OcclusionReading } from "./occlusion";
 
 export interface FaceLandmark {
   x: number;
@@ -178,6 +179,17 @@ export interface GeneratedSlider {
   confidence: number;
   /** The slider family's own limit: 3 for EFM, 1 for CME/NSK/SPG/RANs. */
   range: number;
+  /**
+   * True when this slider's reference value is an estimate rather than a rendered measurement, so
+   * the number describes a deviation from a guess. See ESTIMATED_BASELINES.
+   */
+  estimated?: boolean;
+  /**
+   * True when the value was decided by its limit rather than by the measurement -- the deviation
+   * ran past what the slider is allowed to express. On an estimated baseline that is a sign the
+   * reference is wrong, not that the face is extreme, and the UI must not present it as measured.
+   */
+  atLimit?: boolean;
 }
 
 export interface SliderGroup {
@@ -259,7 +271,8 @@ const measured = (key: MeasurementKey, label: string, value: number): Measuremen
 export function measureFace(
   sourceLandmarks: readonly FaceLandmark[],
   blendshapes: Readonly<Record<string, number>> = {},
-  sourceAspectRatio = 1
+  sourceAspectRatio = 1,
+  occlusion: OcclusionReading | null = null
 ): FaceAnalysis {
   if (sourceLandmarks.length < 468) {
     throw new Error(`Expected at least 468 face landmarks, received ${sourceLandmarks.length}.`);
@@ -672,7 +685,7 @@ export function measureFace(
   // Fade every measurement the pose residual or a detected expression cannot be trusted to
   // report, so a contaminated feature returns to the neutral baseline instead of being sculpted
   // into the character. This is the same blend the stylized-source normalizer uses.
-  const trustResult = measurementTrust(blendshapes, correction, MEASUREMENT_KEYS);
+  const trustResult = measurementTrust(blendshapes, correction, MEASUREMENT_KEYS, occlusion);
   const faded = Object.fromEntries(
     MEASUREMENT_KEYS.map((key) => {
       const measurement = values[key];
@@ -684,13 +697,28 @@ export function measureFace(
     })
   ) as Record<MeasurementKey, Measurement>;
 
+  // Two different outcomes were being reported with one sentence, and the sentence was wrong for
+  // one of them. The fade is `baseline + (measured - baseline) * confidence`, so a measurement at
+  // 0.3 confidence still exports 30% of its deviation -- on the export that exposed this, "upper
+  // lip thickness ... left at the neutral default" was printed beside a slider reading 0.46. Only
+  // a measurement whose confidence actually reached zero is at the neutral default; the rest were
+  // pulled toward it and must say so.
   const lowTrust = MEASUREMENT_KEYS.filter((key) => trustResult.confidence[key] < 0.35);
+  const neutralised = lowTrust.filter((key) => trustResult.confidence[key] <= 0.001);
+  const partiallyFaded = lowTrust.filter((key) => trustResult.confidence[key] > 0.001);
   const warnings: string[] = [...correction.notes, ...trustResult.reasons];
-  if (lowTrust.length > 0) {
+  const names = (keys: readonly MeasurementKey[]) =>
+    keys.map((key) => values[key].label.toLowerCase()).join(", ");
+  if (neutralised.length > 0) {
     warnings.push(
-      `${lowTrust.length} measurement${lowTrust.length === 1 ? " was" : "s were"} unusable and left at the neutral default: ${lowTrust
-        .map((key) => values[key].label.toLowerCase())
-        .join(", ")}.`
+      `${neutralised.length} measurement${neutralised.length === 1 ? " was" : "s were"} unusable and left at the neutral default: ${names(neutralised)}.`
+    );
+  }
+  if (partiallyFaded.length > 0) {
+    warnings.push(
+      `${partiallyFaded.length} measurement${partiallyFaded.length === 1 ? " kept only" : "s kept only"} ${partiallyFaded
+        .map((key) => `${Math.round(trustResult.confidence[key] * 100)}%`)
+        .join("/")} of ${partiallyFaded.length === 1 ? "its" : "their"} deviation and still contribute${partiallyFaded.length === 1 ? "s" : ""} to the export: ${names(partiallyFaded)}.`
     );
   }
   if (warnings.length === 0) warnings.push(NO_CORRECTION_NEEDED);
@@ -777,40 +805,42 @@ const round = (value: number): number => Math.round(value * 100) / 100;
  * recovery is not just reproducing the baseline it started from.
  */
 /**
- * The baselines below that are a guess rather than a render measurement, and the authority a
- * guess is allowed to have.
+ * The baselines below that are still a guess, and the authority a guess is allowed to have.
  *
  * A baseline is a divisor: the slider is `(measured / baseline - 1) * sensitivity * gain`. When
- * the divisor is small and wrong, the error is not a small bias -- it is a multiplier. Measured
- * against the real numbers from the same export, the difference is not subtle:
+ * the divisor is small and wrong, the error is not a small bias -- it is a multiplier. That is
+ * what "over-exaggerated" was: on one export, every *measured* baseline landed the face inside 10%
+ * of neutral (nose -7%, jaw -10%) while every *guessed* one threw it to the end of the range
+ * (brow height +70%, brow width +78%, brow thickness +168%). The saturation curve then hid it --
+ * 2.93 of 3.00 looks like a strong reading rather than a raw 6.66 folded over.
  *
- *     EFM_Nose_Width      -0.45   -7% off baseline    baseline measured
- *     EFM_Jaw_Width       -0.58  -10% off baseline    baseline measured
- *     EFM_Brow_Height      2.30  +70% off baseline    baseline GUESSED (0.075)
- *     EFM_Brow_Width       2.43  +78% off baseline    baseline GUESSED (0.18)
- *     EFM_Brow_Thickness   2.93 +168% off baseline    baseline GUESSED (0.03)
+ * 0.24.1 removed three of the five guesses, and the numbers had been sitting in
+ * qa/race-calibration.json since 0.20.0. 0.19.0 declined to calibrate brow and iris against a
+ * render on the grounds that Skyrim paints them on as textures, so the neutral head carries no
+ * brow to measure and the detector's brow landmarks would be "a confidently wrong number". The
+ * first half of that is true. The conclusion did not follow, and its own acceptance test says so:
+ * a rendered value was to be rejected only when the heads disagreed by more than half the mean.
+ * Across 20 rendered heads the disagreement is
  *
- * Every measured baseline lands a normal face inside 10% of neutral. Every guessed one throws it
- * to the far end of the range -- not for this photograph, for any photograph, because 0.03 is
- * simply not what a brow measures. The saturation curve then hides it: 2.93 looks like a strong
- * reading rather than a raw 6.66 folded over.
+ *     browWidth        4.0%   accept   (was 0.18,  measured 0.3013 -- the guess was 40% low)
+ *     browThickness    8.5%   accept   (was 0.03,  measured 0.0807 -- the guess was 63% low)
+ *     browHeight      24.3%   accept   (was 0.075, measured 0.1077 -- the guess was 30% low)
+ *     irisSize        51.2%   REJECT
+ *     lipGap         169.2%   REJECT
  *
- * The honest fix is not a better guess. The comment on measurementBaselines already explains why
- * these cannot be measured -- Skyrim's brows and irises are textures on plain geometry, so a
- * render of the neutral head has no brow to measure and calibrating against the landmarks it
- * returns anyway would "trade a guess for a confidently wrong number". That reasoning was right
- * and the numbers stayed estimated; what was missed is that an estimate was still handed the same
- * full-range authority as a measurement.
+ * A 4%-spread measurement reproduced on twenty heads is not a coincidence of the ridge; it is what
+ * this pipeline measures, on both sides of the comparison, which is precisely the condition that
+ * makes a rendered baseline valid. The three that pass are now measured values with full
+ * authority.
  *
- * So a guessed baseline keeps its direction and its ordering between faces, and loses its claim to
- * sculpt hard. 0.3 of the family range puts it near the mean |value| of hand-authored presets
- * (0.79 on EFM's +/-3) instead of at their ceiling.
+ * irisSize and lipGap genuinely fail the rule and stay estimated. Their values still moved to the
+ * measured median, because the old ones sat at the extremes of the observed range (0.115 against a
+ * 0.0707-0.1177 spread biased every face toward a smaller iris -- which is why a large-irised
+ * source exported EFM_Iris_Width -0.63, the wrong direction) and a centred estimate is wrong less
+ * often than a cornered one. Being estimates, they keep the reduced authority below.
  */
 export const ESTIMATED_BASELINES: ReadonlySet<MeasurementKey> = new Set<MeasurementKey>([
   "irisSize",
-  "browThickness",
-  "browHeight",
-  "browWidth",
   "lipGap"
 ]);
 
@@ -822,10 +852,10 @@ export const measurementBaselines: Record<MeasurementKey, number> = {
   upperLidCurve: 0.2631,
   lowerLidCurve: 0.123,
   eyeTilt: 0.0,
-  irisSize: 0.115, // estimated: iris is an eye texture, not geometry
-  browThickness: 0.03, // estimated: no brow geometry on the neutral mesh
+  irisSize: 0.0907, // estimated: median of 20 rendered heads; they disagree by 51% of the mean
+  browThickness: 0.0807, // measured: 20 rendered heads, 8.5% spread
   lipFullness: 0.1585,
-  lipGap: 0.012, // estimated: near zero on a closed neutral mouth; the heads disagreed by 175% of the mean
+  lipGap: 0.0728, // estimated: median of 20 rendered heads; they disagree by 169% of the mean
   faceAspect: 1.1407,
   cheekWidth: 0.8736,
   cheekHeight: 0.4854,
@@ -840,9 +870,9 @@ export const measurementBaselines: Record<MeasurementKey, number> = {
   eyeVertical: 0.3056,
   eyeInnerHeight: 0.0555,
   eyeOuterHeight: 0.3339,
-  browHeight: 0.075, // estimated: no brow geometry on the neutral mesh
+  browHeight: 0.1077, // measured: 16 rendered heads, 24.3% spread
   browAngle: 0.0, // estimated: no brow geometry on the neutral mesh
-  browWidth: 0.18, // estimated: no brow geometry on the neutral mesh
+  browWidth: 0.3013, // measured: 20 rendered heads, 4.0% spread
   noseWidth: 0.2304,
   noseBridgeWidth: 0.0789,
   noseTipWidth: 0.0804,
@@ -1467,17 +1497,22 @@ export function generateEfmSliders(
         : (measurement.value / baseline - 1) * definition.sensitivity * gain;
     // An angle slider divides degrees and never touches the baseline, so a guessed baseline
     // cannot distort it; only the ratio path is capped.
-    const authority =
-      definition.angleDivisor === undefined && ESTIMATED_BASELINES.has(definition.source)
-        ? range * ESTIMATED_BASELINE_AUTHORITY
-        : range;
+    const estimated =
+      definition.angleDivisor === undefined && ESTIMATED_BASELINES.has(definition.source);
+    const authority = estimated ? range * ESTIMATED_BASELINE_AUTHORITY : range;
+    const value = round(saturate(raw, authority));
+    // tanh only reaches its limit asymptotically, so "at the limit" means the rounded output has
+    // nowhere left to go -- which is exactly when the number stopped carrying the measurement.
+    const atLimit = Math.abs(value) >= round(authority) - 1e-9;
     groups.get(definition.group)!.push({
       name: definition.name,
       label: definition.label,
-      value: round(saturate(raw, authority)),
+      value,
       source: measurement.label,
       confidence: analysis.trust?.[definition.source] ?? 1,
-      range
+      range,
+      ...(estimated ? { estimated: true } : {}),
+      ...(atLimit ? { atLimit: true } : {})
     });
   }
 

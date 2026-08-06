@@ -1,4 +1,5 @@
 import type { FaceLandmark, MeasurementKey } from "./faceAnalysis";
+import { OCCLUSION_REPORTING_FLOOR, type OcclusionReading } from "./occlusion";
 
 /**
  * Nothing here tries to turn a bad photo into a good one. It does two separate jobs:
@@ -580,7 +581,8 @@ export interface MeasurementTrust {
 export function measurementTrust(
   blendshapes: Readonly<Record<string, number>>,
   correction: Pick<AppliedCorrection, "widthConfidence" | "heightConfidence">,
-  keys: readonly MeasurementKey[]
+  keys: readonly MeasurementKey[],
+  occlusion: OcclusionReading | null = null
 ): MeasurementTrust {
   const confidence = Object.fromEntries(keys.map((key) => [key, 1])) as Record<
     MeasurementKey,
@@ -603,6 +605,18 @@ export function measurementTrust(
     for (const [rawKey, weight] of Object.entries(rule.targets)) {
       apply(rawKey as MeasurementKey, 1 - strength * (weight ?? 0));
     }
+  }
+
+  // Hair over the forehead is not an expression -- the landmarks are not wrong about a face that
+  // is doing something, they are describing a face that is not visible. The brow axes go to
+  // neutral in proportion to how certain the cover is, rather than being faded a fraction like an
+  // expression, because there is no partially-correct brow reading to preserve.
+  if (occlusion && occlusion.forehead >= OCCLUSION_REPORTING_FLOOR) {
+    const strength = occlusion.forehead;
+    for (const key of ["browHeight", "browWidth", "browThickness", "browAngle"] as const) {
+      apply(key, 1 - strength);
+    }
+    causes.push({ label: "hair over the forehead", strength });
   }
 
   // The fade is continuous, but a note about a 2%-strength expression is noise, not information.

@@ -950,25 +950,39 @@ export default function OutputPanel({
                 <div className="slider-group-body">
                   {group.sliders.map((slider) => {
                     const shown = finalValue(values[slider.name] ?? slider.value, likeness);
-                    const held = slider.confidence < 0.35;
+                    // "neutral" must mean the value really is the neutral default. A measurement
+                    // faded to 30% confidence still exports 30% of its deviation, and labelling
+                    // that "neutral" beside a slider reading 0.46 is simply false.
+                    const held = slider.confidence <= 0.001;
                     const reduced = !held && slider.confidence < 0.9;
+                    const detail = held
+                      ? `Source: ${slider.source} — the photo could not measure this at all, so it is left at the neutral default. Set it by hand if you know the shape.`
+                      : reduced
+                        ? `Source: ${slider.source} — measured at ${Math.round(slider.confidence * 100)}% confidence; it keeps that share of its deviation and still contributes.`
+                        : `Source: ${slider.source}`;
+                    const estimatedNote = slider.estimated
+                      ? " This axis has no rendered reference to measure against — Skyrim paints brows and irises on as textures — so its value is a deviation from an estimate, deliberately kept gentle."
+                      : "";
+                    const limitNote = slider.atLimit
+                      ? " The value is set by that limit, not by the measurement."
+                      : "";
                     return (
                       <label
                         className={`slider-row${held ? " held" : reduced ? " reduced" : ""}`}
                         key={slider.name}
-                        title={
-                          held
-                            ? `Source: ${slider.source} — the photo could not measure this, so it is left at the neutral default. Set it by hand if you know the shape.`
-                            : reduced
-                              ? `Source: ${slider.source} — measured at ${Math.round(slider.confidence * 100)}% confidence and faded toward neutral by the rest.`
-                              : `Source: ${slider.source}`
-                        }
+                        title={`${detail}${estimatedNote}${limitNote}`}
                       >
                         <span>
                           {slider.label}
                           {held ? <em className="slider-flag held">neutral</em> : null}
                           {reduced ? (
                             <em className="slider-flag">{Math.round(slider.confidence * 100)}%</em>
+                          ) : null}
+                          {slider.estimated ? (
+                            <em className="slider-flag estimated">estimated</em>
+                          ) : null}
+                          {slider.atLimit ? (
+                            <em className="slider-flag at-limit">at limit</em>
                           ) : null}
                         </span>
                         <input

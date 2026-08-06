@@ -723,7 +723,8 @@ export default function App() {
         const rawMeasured = measureFace(
           detected,
           blendshapeMap(result),
-          sourceAspectRatio
+          sourceAspectRatio,
+          upright.occlusion
         );
         const interpreted =
           assessedStyle.kind === "stylized"
@@ -1194,8 +1195,11 @@ export default function App() {
       : "";
     const styleDef = shapeStyleDefinition(shapeStyle);
     const styleNote = styleDef ? ` Shape style: ${styleDef.label}.` : "";
+    // 0.16.0/0.17.0 did raise the HPH response and add midface baseline factors, and 0.18.0
+    // withdrew both -- HPH_RESPONSE_GAIN is now identical to the standard gain and
+    // HPH_BASELINE_FACTORS is empty. This line kept advertising them for six releases.
     const hphNote = highPolyHeadActive
-      ? " High Poly Head calibration on (stronger EFM response + midface baselines)."
+      ? " High Poly Head detected: sculpt hosts are declared for its topology, and slider response is the same as a vanilla head (no HPH-specific gain — the mesh has not been measured)."
       : "";
     setNotice(
       foundation

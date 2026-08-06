@@ -249,3 +249,62 @@ describe("source correction", () => {
     expect(confidence.noseLength).toBe(1);
   });
 });
+
+/**
+ * A fringe is not an expression. The landmark model returns brow points for a brow it cannot see
+ * and reports normal confidence, which on the export that prompted this produced brow readings
+ * 70-168% away from their reference and pinned three sliders at their limit.
+ */
+describe("forehead occlusion", () => {
+  const fullCover = { forehead: 0.95 };
+
+  it("takes the brow axes to neutral when the forehead is covered", () => {
+    const { confidence } = measurementTrust(
+      {},
+      { widthConfidence: 1, heightConfidence: 1 },
+      ["browHeight", "browWidth", "browThickness", "browAngle", "jawWidth"],
+      fullCover
+    );
+    for (const key of ["browHeight", "browWidth", "browThickness", "browAngle"] as const) {
+      expect(confidence[key]).toBeLessThan(0.1);
+    }
+  });
+
+  it("leaves every measurement the forehead does not cover alone", () => {
+    const { confidence } = measurementTrust(
+      {},
+      { widthConfidence: 1, heightConfidence: 1 },
+      ["jawWidth", "noseWidth", "mouthWidth"],
+      fullCover
+    );
+    expect(confidence.jawWidth).toBe(1);
+    expect(confidence.noseWidth).toBe(1);
+    expect(confidence.mouthWidth).toBe(1);
+  });
+
+  it("says so, rather than silently dropping the brows", () => {
+    const { reasons } = measurementTrust(
+      {},
+      { widthConfidence: 1, heightConfidence: 1 },
+      ["browHeight"],
+      fullCover
+    );
+    expect(reasons.join(" ")).toContain("hair over the forehead");
+  });
+
+  it("ignores a reading too weak to act on", () => {
+    const { confidence, reasons } = measurementTrust(
+      {},
+      { widthConfidence: 1, heightConfidence: 1 },
+      ["browHeight"],
+      { forehead: 0.1 }
+    );
+    expect(confidence.browHeight).toBe(1);
+    expect(reasons).toEqual([]);
+  });
+
+  it("behaves exactly as before when there is no reading", () => {
+    const withNull = measurementTrust({}, { widthConfidence: 1, heightConfidence: 1 }, ["browHeight"], null);
+    expect(withNull.confidence.browHeight).toBe(1);
+  });
+});

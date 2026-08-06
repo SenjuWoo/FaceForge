@@ -63,6 +63,50 @@ export async function analyzePortrait(
   return landmarker.detect(image);
 }
 
+import {
+  sampleOcclusion,
+  scoreOcclusion,
+  type OcclusionReading,
+  type Rgb
+} from "./occlusion";
+
+/**
+ * Reads the forehead-occlusion score off the frame the landmarks were detected on. Returns null
+ * whenever pixels cannot be read -- no 2D context, a tainted canvas, a headless test environment --
+ * so the caller keeps its previous behaviour instead of acting on an invented reading.
+ */
+export function readOcclusion(
+  image: HTMLImageElement | HTMLCanvasElement,
+  result: FaceLandmarkerResult
+): OcclusionReading | null {
+  const landmarks = result.faceLandmarks[0];
+  if (!landmarks || landmarks.length === 0) return null;
+  const { width, height } = sizeOf(image);
+  if (width <= 0 || height <= 0) return null;
+  let data: ImageData;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    context.drawImage(image, 0, 0, width, height);
+    data = context.getImageData(0, 0, width, height);
+  } catch {
+    return null;
+  }
+  const read = (x: number, y: number): Rgb | null => {
+    const px = Math.round(x * width);
+    const py = Math.round(y * height);
+    if (px < 0 || py < 0 || px >= width || py >= height) return null;
+    const offset = (py * width + px) * 4;
+    if (data.data[offset + 3] === 0) return null;
+    return { r: data.data[offset], g: data.data[offset + 1], b: data.data[offset + 2] };
+  };
+  const samples = sampleOcclusion(read, landmarks);
+  return samples ? scoreOcclusion(samples) : null;
+}
+
 const sizeOf = (image: HTMLImageElement | HTMLCanvasElement) =>
   image instanceof HTMLImageElement
     ? { width: image.naturalWidth, height: image.naturalHeight }
@@ -278,6 +322,8 @@ export interface UprightAnalysis {
   recoveryStrategy: string;
   /** Faces the detector found before the subject was chosen. */
   candidateFaces: number;
+  /** Forehead-cover reading for the measured frame, or null when pixels could not be read. */
+  occlusion: OcclusionReading | null;
 }
 
 const rollDegreesOf = (result: FaceLandmarkerResult, aspect: number): number => {
@@ -358,7 +404,8 @@ export async function analyzePortraitUpright(
       straightenedDegrees: 0,
       zoomFactor: 1,
       recoveryStrategy: "",
-      candidateFaces: 0
+      candidateFaces: 0,
+      occlusion: null
     };
   }
 
@@ -373,7 +420,8 @@ export async function analyzePortraitUpright(
     straightenedDegrees: 0,
     zoomFactor: 1,
     recoveryStrategy: attempt.strategy,
-    candidateFaces: attempt.candidates
+    candidateFaces: attempt.candidates,
+    occlusion: readOcclusion(source, original)
   };
   if (width <= 0 || height <= 0) return fallback;
 
@@ -427,7 +475,8 @@ export async function analyzePortraitUpright(
     straightenedDegrees: needsStraightening ? -roll : 0,
     zoomFactor: needsReframing && extent ? Math.min(4, REFRAME_THRESHOLD / extent.width) : 1,
     recoveryStrategy: attempt.strategy,
-    candidateFaces: attempt.candidates
+    candidateFaces: attempt.candidates,
+    occlusion: readOcclusion(canvas, refined)
   };
 }
 

@@ -603,6 +603,16 @@ button:disabled {
   color: var(--amber-bright);
 }
 
+.slider-flag.estimated {
+  background: #2a2636;
+  color: #a99ec7;
+}
+
+.slider-flag.at-limit {
+  background: #3a2320;
+  color: #d79a8e;
+}
+
 .slider-row.held > input[type="range"],
 .slider-row.held > .slider-number {
   opacity: 0.62;

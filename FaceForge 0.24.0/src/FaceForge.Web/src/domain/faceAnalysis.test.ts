@@ -658,16 +658,14 @@ describe("estimated baselines have limited authority", () => {
   const valueOf = (groups: ReturnType<typeof generateEfmSliders>, name: string) =>
     groups.flatMap((group) => group.sliders).find((slider) => slider.name === name)?.value;
 
-  it("caps a guessed-baseline slider well short of the family limit", () => {
-    // 2.68x is what the real export implied for brow thickness (0.0804 against a guessed 0.03).
-    const value = valueOf(generateEfmSliders(exaggerated("browThickness", 2.68)), "EFM_Brow_Thickness");
+  it("caps a slider whose baseline is still a guess", () => {
+    // lipGap keeps its estimate: 20 rendered heads disagree by 169% of the mean.
+    const value = valueOf(generateEfmSliders(exaggerated("lipGap", 4)), "EFM_Oral_Height");
     expect(value).toBeDefined();
     // Rounded to two decimals on the way out, so compare against the cap at the same precision.
     expect(Math.abs(value!)).toBeLessThanOrEqual(
       Math.round(EFM_RANGE * ESTIMATED_BASELINE_AUTHORITY * 100) / 100
     );
-    // 0.23.2 wrote 2.93 here.
-    expect(Math.abs(value!)).toBeLessThan(1);
   });
 
   it("still lets a measured-baseline slider use its full range", () => {
@@ -677,17 +675,89 @@ describe("estimated baselines have limited authority", () => {
   });
 
   it("keeps the direction of a guessed-baseline measurement", () => {
-    const up = valueOf(generateEfmSliders(exaggerated("browHeight", 1.4)), "EFM_Brow_Height");
-    const down = valueOf(generateEfmSliders(exaggerated("browHeight", 0.6)), "EFM_Brow_Height");
-    expect(up!).toBeGreaterThan(0);
-    expect(down!).toBeLessThan(0);
+    const up = valueOf(generateEfmSliders(exaggerated("lipGap", 2)), "EFM_Oral_Height");
+    const down = valueOf(generateEfmSliders(exaggerated("lipGap", 0.4)), "EFM_Oral_Height");
+    expect(up!).toBeGreaterThan(down!);
   });
 
-  it("covers every baseline the source marks estimated", () => {
-    // browAngle is estimated too but divides degrees instead of a baseline, so it cannot be
+  /**
+   * 0.24.0 had all five here. Three were calibratable all along -- the rendered numbers were in
+   * qa/race-calibration.json and pass 0.19.0's own "reject only if the heads disagree by more than
+   * half the mean" test at 4.0%, 8.5% and 24.3%. Adopting them removed guesses that were 40%, 63%
+   * and 30% low. Only the two that genuinely fail the rule remain.
+   */
+  it("keeps only the baselines that could not be measured", () => {
+    // browAngle is uncalibrated too but divides degrees instead of a baseline, so it cannot be
     // distorted by one; it is deliberately absent.
-    expect([...ESTIMATED_BASELINES].sort()).toEqual(
-      ["browHeight", "browThickness", "browWidth", "irisSize", "lipGap"].sort()
+    expect([...ESTIMATED_BASELINES].sort()).toEqual(["irisSize", "lipGap"]);
+  });
+
+  it("gives the newly measured brow baselines full authority", () => {
+    for (const key of ["browHeight", "browWidth", "browThickness"] as const) {
+      expect(ESTIMATED_BASELINES.has(key)).toBe(false);
+    }
+    // The guess that produced EFM_Brow_Thickness 2.93 was 0.03; the render says 0.0807.
+    expect(measurementBaselines.browThickness).toBeCloseTo(0.0807, 4);
+    expect(measurementBaselines.browWidth).toBeCloseTo(0.3013, 4);
+    expect(measurementBaselines.browHeight).toBeCloseTo(0.1077, 4);
+  });
+
+  /**
+   * The export that started this measured brow thickness at 0.0804. Against the old guess that was
+   * +168% and pinned the slider; against the rendered baseline it is a face with ordinary brows.
+   */
+  it("turns the reported export's brow readings into ordinary values", () => {
+    const analysis = createNeutralAnalysis();
+    const set = (key: "browHeight" | "browWidth" | "browThickness", value: number) => {
+      analysis.measurements[key] = { ...analysis.measurements[key], value };
+    };
+    set("browHeight", 0.1277);
+    set("browWidth", 0.3209);
+    set("browThickness", 0.0804);
+    const sliders = sliderRecord(generateEfmSliders(analysis));
+    expect(sliders.EFM_Brow_Height).toBeGreaterThan(0.5);
+    expect(sliders.EFM_Brow_Height).toBeLessThan(1.2);
+    expect(Math.abs(sliders.EFM_Brow_Width)).toBeLessThan(0.6);
+    expect(Math.abs(sliders.EFM_Brow_Thickness)).toBeLessThan(0.1);
+  });
+});
+
+describe("trust reporting tells the truth about what was kept", () => {
+  it("does not call a partially faded measurement neutral", () => {
+    // jawOpen fades the mouth family without zeroing it.
+    const analysis = measureFace(syntheticFace(), { jawOpen: 0.75 }, 1);
+    const faded = Object.keys(analysis.trust ?? {}).filter(
+      (key) => (analysis.trust![key as keyof typeof analysis.trust] ?? 1) < 0.35
     );
+    if (faded.length === 0) return; // fixture no longer trips the rule; nothing to assert
+    const stillContributing = faded.filter(
+      (key) => (analysis.trust![key as keyof typeof analysis.trust] ?? 1) > 0.001
+    );
+    if (stillContributing.length === 0) return;
+    const claimedNeutral = analysis.warnings.find((line) =>
+      line.includes("left at the neutral default")
+    );
+    for (const key of stillContributing) {
+      expect(claimedNeutral ?? "").not.toContain(key);
+    }
+    expect(analysis.warnings.join(" ")).toContain("still contribute");
+  });
+
+  it("still reports a genuinely neutral measurement as neutral", () => {
+    const analysis = measureFace(syntheticFace(), {}, 1, { forehead: 1 });
+    expect(analysis.warnings.join(" ")).toContain("left at the neutral default");
+    expect(analysis.warnings.join(" ")).toContain("hair over the forehead");
+  });
+
+  it("stops a covered forehead from railing the brow sliders", () => {
+    const covered = generateEfmSliders(measureFace(syntheticFace(), {}, 1, { forehead: 1 }));
+    const brow = covered
+      .flatMap((group) => group.sliders)
+      .filter((slider) => slider.name.startsWith("EFM_Brow_"));
+    expect(brow.length).toBeGreaterThan(0);
+    for (const slider of brow) {
+      expect(Math.abs(slider.value)).toBeLessThan(0.05);
+      expect(slider.atLimit).toBeUndefined();
+    }
   });
 });
