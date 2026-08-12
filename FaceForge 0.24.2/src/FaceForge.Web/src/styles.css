@@ -60,9 +60,13 @@ select:focus-visible {
   display: grid;
   grid-template-rows: 58px minmax(0, 1fr) 82px;
   width: 100%;
-  /* min-height, not height: the shell may grow past the viewport on a small screen
-     and be scrolled to, instead of being cut off at the bottom. */
-  min-height: 100%;
+  /* height, not min-height. The middle row is minmax(0, 1fr), so it only resolves to a
+     usable track when the shell has a definite height -- without one the panels size to
+     their content and grow to absurd lengths instead of scrolling internally. The 680px
+     floor is what makes a short viewport reachable: the shell stays 680px tall and the
+     root scrolls to it. */
+  height: 100%;
+  min-height: 680px;
   min-width: 980px;
   background:
     linear-gradient(90deg, transparent 0, #ffffff05 50%, transparent 100%),
