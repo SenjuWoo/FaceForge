@@ -88,12 +88,55 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             MessageBox.Show(
-                exception.Message,
+                DescribeStartupFailure(exception),
                 "FaceForge could not initialize WebView2",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Close();
         }
+    }
+
+    /// <summary>
+    /// Mod Organizer 2 launches a tool inside its virtual file system, and WebView2's
+    /// loader does not survive that: it fails here with a message that says nothing
+    /// about MO2, so the user retries under MO2 forever.
+    ///
+    /// FaceForge never needs to run inside MO2. It only *reads* the mod setup from
+    /// disk, so launching it directly works and sees exactly the same mods.
+    /// </summary>
+    private static string DescribeStartupFailure(Exception exception)
+    {
+        if (!IsRunningUnderModOrganizer()) return exception.Message;
+        return
+            "FaceForge appears to have been launched through Mod Organizer 2.\n\n"
+            + "MO2 runs tools inside its virtual file system, which WebView2 cannot start under.\n\n"
+            + "Close this and run FaceForge.exe directly instead — double-click it outside MO2. "
+            + "FaceForge only reads your mod setup, so it finds the same mods either way. "
+            + "If it does not detect them, use Settings → Re-Index and point it at your MO2 "
+            + "mods folder.\n\n"
+            + $"Underlying error: {exception.Message}";
+    }
+
+    /// <summary>
+    /// USVFS is the library MO2 injects to virtualize the file system, so its presence
+    /// in this process is the reliable signal, independent of MO2 version or profile.
+    /// </summary>
+    private static bool IsRunningUnderModOrganizer()
+    {
+        try
+        {
+            foreach (ProcessModule module in Process.GetCurrentProcess().Modules)
+            {
+                var name = module.ModuleName;
+                if (name is not null && name.StartsWith("usvfs", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch
+        {
+            // Enumerating modules can be denied; fall back to treating it as a normal launch.
+        }
+        return !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MO_PROFILE"));
     }
 
     private async void OnNavigationCompleted(

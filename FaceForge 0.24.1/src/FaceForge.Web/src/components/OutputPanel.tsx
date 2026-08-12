@@ -21,7 +21,7 @@ import type {
   PluginProvider,
   PresetReport
 } from "../domain/nativeBridge";
-import type { RaceMenuTemplate } from "../domain/racemenu";
+import { EFM_PLUGIN, type RaceMenuTemplate } from "../domain/racemenu";
 import { SLIDER_DEFINITIONS, type SliderInventory } from "../domain/sliderCatalog";
 import {
   ChevronIcon,
@@ -173,6 +173,11 @@ export default function OutputPanel({
     useState<AppearanceCategory>("face");
   const [appearanceSearch, setAppearanceSearch] = useState("");
   const presentCount = dependencies.filter((dependency) => dependency.present).length;
+  // EFM is not just one dependency among several: it is the only slider family
+  // FaceForge writes, so its absence voids the whole export rather than degrading it.
+  const efmMissing = dependencies.some(
+    (dependency) => dependency.pluginName === EFM_PLUGIN && !dependency.present
+  );
   const trioAvailable = Boolean(template?.companions?.hasNif && template.companions.hasDds);
   const appearanceTarget = featureTargets.find(
     (item) => item.category === appearanceCategory
@@ -606,6 +611,24 @@ export default function OutputPanel({
         </p>
       </div>
 
+      {/* Every slider FaceForge writes belongs to the Expressive Facegen Morphs family.
+          Without that plugin active in the game, RaceMenu silently ignores all of them
+          and the character stays at the race default -- which is why two very different
+          photographs can both come out as the same generic face with no error anywhere.
+          It has to be said here, next to the export, not only as a dot in a list. */}
+      {dependencyIndexed && efmMissing ? (
+        <div className="dependency-card warning-card">
+          <h3>Expressive Facegen Morphs is not installed</h3>
+          <p>
+            FaceForge writes only the <strong>EFM_</strong> slider family, so without that
+            plugin enabled in Skyrim, RaceMenu ignores every value in this preset. The
+            character will load as the plain race default and look the same no matter which
+            photo you used. Install <strong>Expressive Facegen Morphs</strong>, enable it,
+            then load the preset again.
+          </p>
+        </div>
+      ) : null}
+
       <div className="dependency-card">
         <div className="dependency-heading">
           <h3>Required plugin index</h3>
@@ -621,9 +644,15 @@ export default function OutputPanel({
                   <span className={dependency.present ? "dependency-dot present" : "dependency-dot missing"} />
                   <strong>{dependency.pluginName}</strong>
                   <small>
+                    {/* A plugin can be found while the mod that supplies it cannot be
+                        named. Printing "missing" for that case contradicted the
+                        "n/n present" counter directly above it. */}
                     {dependency.baseGame
                       ? "base game"
-                      : dependency.sourceMod ?? (dependencyIndexed ? "missing" : "unresolved")}
+                      : dependency.sourceMod
+                        ?? (dependency.present
+                          ? "present, source mod not identified"
+                          : dependencyIndexed ? "missing" : "unresolved")}
                   </small>
                 </div>
               ))}

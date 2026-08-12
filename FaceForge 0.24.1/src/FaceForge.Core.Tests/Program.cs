@@ -327,10 +327,37 @@ try
     using (var request = JsonDocument.Parse(requestJson))
     {
         var provider = request.RootElement.GetProperty("provider");
-        Assert(provider.GetProperty("zdr").GetBoolean(), "ZDR request");
+        // Routing clauses are filters. Requiring ZDR endpoints and strict structured-output
+        // support together left no endpoint for any model, which OpenRouter reports as a 404,
+        // so every request failed. Only the clause that protects the photograph is kept.
         Assert(provider.GetProperty("data_collection").GetString() == "deny", "data collection denial");
-        Assert(provider.GetProperty("require_parameters").GetBoolean(), "structured parameter requirement");
+        Assert(!provider.TryGetProperty("zdr", out _), "ZDR filter dropped");
+        Assert(!provider.TryGetProperty("require_parameters", out _), "parameter filter dropped");
     }
+
+    // Providers that ignore response_format may fence their JSON or wrap it in prose.
+    Assert(
+        OpenRouterVision.ExtractJsonObject("{\"a\":1}") == "{\"a\":1}",
+        "bare JSON passes through");
+    Assert(
+        OpenRouterVision.ExtractJsonObject("```json\n{\"a\":{\"b\":2}}\n```") == "{\"a\":{\"b\":2}}",
+        "fenced JSON is unwrapped");
+    Assert(
+        OpenRouterVision.ExtractJsonObject("Here you go: {\"a\":\"}\"} thanks") == "{\"a\":\"}\"}",
+        "a brace inside a string does not end the object");
+    AssertThrows<InvalidDataException>(
+        () => OpenRouterVision.ExtractJsonObject("no json here"),
+        "prose without JSON is rejected");
+    AssertThrows<InvalidDataException>(
+        () => OpenRouterVision.ExtractJsonObject("{\"a\":1"),
+        "truncated JSON is rejected");
+
+    // A failure has to name the cause; the old text sent every user to check their key.
+    var notFound = OpenRouterVision.DescribeFailure(
+        System.Net.HttpStatusCode.NotFound,
+        "{\"error\":{\"message\":\"No endpoints found matching your data policy\"}}");
+    Assert(notFound.Contains("No endpoints found"), "failure repeats the OpenRouter message");
+    Assert(notFound.Contains("404"), "failure names the status code");
 
     // Refinement rides on top of a local estimate that is itself bounded at the EFM range, so a
     // full-range delta could invert it outright. Interpreting from neutral has nothing to refine.
