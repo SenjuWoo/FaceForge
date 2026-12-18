@@ -6,6 +6,11 @@ Added a root `AGENTS.md` (where things are, and the Lessons rule: read the open 
 what you learn about another owner's work to that owner). It is not in the snapshot or the EXE, so
 the v0.27.0 assets are unchanged.
 
+Four critical Dependabot alerts (dev-only `vite`, opened 2026-12-17) sat on the archived snapshots:
+0.24.3 fixed by merging Dependabot PR 32 (vite 8.3.7), 0.24.2 by bumping vite 8.1.6 -> 8.1.7 with
+`pnpm install --lockfile-only`. The 0.27.0 snapshot and the released assets are not affected.
+Dependabot PRs 28-31 (0.27.0 dev dependencies) are still open.
+
 ## 2026-11-26 (README presentation pass, no code change)
 
 README rebuilt to the fleet presentation layout with proof from real runs: `docs/presentation/`
