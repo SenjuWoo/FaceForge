@@ -1,5 +1,11 @@
 # FaceForge state
 
+## 2026-12-18 (agent notes, no code change)
+
+Added a root `AGENTS.md` (where things are, and the Lessons rule: read the open lessons first; hand
+what you learn about another owner's work to that owner). It is not in the snapshot or the EXE, so
+the v0.27.0 assets are unchanged.
+
 ## 2026-11-26 (README presentation pass, no code change)
 
 README rebuilt to the fleet presentation layout with proof from real runs: `docs/presentation/`
