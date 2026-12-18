@@ -1,5 +1,18 @@
 # FaceForge state
 
+## 2026-12-18 (Dependabot 28-31 merged, stale snapshot zips removed; no release)
+
+Dev dependencies of the 0.27.0 snapshot (`src/FaceForge.Web`): PR 28 playwright 1.65.0 -> 1.65.1,
+PR 29 @types/react 19.3.0 -> 19.3.3, PR 30 vitest 5.1.0 -> 5.1.2, PR 31 vite 8.3.8 -> 8.4.0, each
+squash-merged after `Build + run core tests (latest snapshot)` (runs the snapshot's `build.ps1`) and
+`Browser QA` passed on its head (31 after a Dependabot rebase onto the other three): `0037e50`,
+`681c881`, `56301f5`, `2499410`. All four are build and test tooling only; the v0.27.0 EXE and ZIP
+are unchanged and main stays ahead of them by dev-tool updates only, as after 0.26.0/0.27.0.
+
+Removed five untracked `FaceForge 0.23.0`..`0.24.1 .snapshot.zip` files from the repository root:
+each held exactly the files of its snapshot folder at `19750f0^` (byte-identical, compared file by
+file), each version has its tag (`v0.23.0`..`v0.24.1`), and no doc or script referenced them.
+
 ## 2026-12-18 (agent notes, no code change)
 
 Added a root `AGENTS.md` (where things are, and the Lessons rule: read the open lessons first; hand
