@@ -1,5 +1,12 @@
 # FaceForge state
 
+## 2026-12-18 (companion manifest, lesson inbox; no release)
+
+Added `uabs-companion.json` (schema 1, id `face-forge`): its entry is the starter bundle's registry
+row for this id, unchanged, so lessons and field reports for `face-forge` resolve to this checkout
+instead of the installed runtime. `lesson-inbox/` is created locally and gitignored (`/lesson-inbox/`).
+Not in the snapshot or the EXE; the v0.27.0 assets are unchanged.
+
 ## 2026-12-18 (Dependabot 28-31 merged, stale snapshot zips removed; no release)
 
 Dev dependencies of the 0.27.0 snapshot (`src/FaceForge.Web`): PR 28 playwright 1.65.0 -> 1.65.1,

@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "face-forge",
+ "entry": {
+  "title": "FaceForge",
+  "repo": "https://github.com/SenjuWoo/FaceForge",
+  "install": {
+   "kind": "gui_app",
+   "asset": "FaceForge-*-STANDALONE.zip",
+   "entrypoint": "manual extraction"
+  },
+  "update": {
+   "entrypoint": "manual"
+  },
+  "doctor": {
+   "entrypoint": null
+  },
+  "markers": [
+   "FaceForge-*-STANDALONE.exe"
+  ],
+  "capabilities": {
+   "cli": null,
+   "mcp": false,
+   "skills": [
+    "facegen-diagnostics"
+   ],
+   "gui": true
+  },
+  "requires": [
+   "Skyrim SE for the export pipeline"
+  ],
+  "platforms": [
+   "windows"
+  ],
+  "notes": "Standalone Windows app outside Skyrim's Data directory. No CLI or MCP capability exists."
+ }
+}

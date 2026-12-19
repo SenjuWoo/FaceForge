@@ -97,3 +97,6 @@ NEXUS-UPLOAD/media-*/
 
 # Old README hero: shows qa/synthetic-neutral-portrait.png, whose provenance is not recorded. Kept local only.
 docs/images/app-hero.png
+
+# Lesson inbox: findings dropped by other sessions (lesson.py), read and deleted by the maintainer.
+/lesson-inbox/
