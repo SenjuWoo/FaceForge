@@ -37,35 +37,7 @@ Dawnguard.esm
 HearthFires.esm
 Dragonborn.esm
 
-# Workspace scratch and superseded snapshots (CURRENT is the shipping source; see CURRENT.txt)
 MEMORY/
-FaceForge 0.1.0/
-FaceForge 0.2.0/
-FaceForge 0.2.1/
-FaceForge 0.3.0/
-FaceForge 0.4.0/
-FaceForge 0.4.1/
-FaceForge 0.4.2/
-FaceForge 0.5.0/
-FaceForge 0.6.0/
-FaceForge 0.7.0/
-FaceForge 0.8.0/
-FaceForge 0.9.0/
-FaceForge 0.10.0/
-FaceForge 0.11.0/
-FaceForge 0.12.0/
-FaceForge 0.13.0/
-FaceForge 0.14.0/
-FaceForge 0.15.0/
-FaceForge 0.16.0/
-FaceForge 0.17.0/
-FaceForge 0.18.0/
-FaceForge 0.19.0/
-FaceForge 0.19.1/
-FaceForge 0.20.0/
-FaceForge 0.21.0/
-FaceForge 0.21.1/
-FaceForge 0.22.0/
 
 # MediaPipe WASM copied by build scripts (any snapshot path)
 **/mediapipe/wasm/
@@ -79,15 +51,9 @@ FaceForge 0.22.0/
 **/.venv/
 
 FaceForge-*-STANDALONE.exe
-FaceForge 0.23.0/
 ChatGPT Image*.png
-FaceForge 0.23.1/
 NEXUS-UPLOAD/*.zip
 **/NEXUS-UPLOAD/*.zip
-FaceForge 0.23.2/
-FaceForge 0.24.0/
-FaceForge 0.24.1/
-FaceForge 0.24.2/
 
 # Private working plans
 docs/superpowers/

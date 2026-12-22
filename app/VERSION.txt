@@ -1,0 +1,6 @@
+FaceForge 0.28.0
+
+- Runs on .NET 10, the current long-term release. Microsoft ended support for .NET 8 in November 2026,
+  and the runtime ships inside the EXE.
+- Nothing else changes: same measurement, same sliders, same presets.
+Verified: see VALIDATION.md. No preset has been loaded in RaceMenu yet.

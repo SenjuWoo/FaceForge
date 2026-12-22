@@ -15,39 +15,23 @@ concurrency:
 
 jobs:
   dotnet:
-    name: Build + run core tests (latest snapshot)
+    name: Build + run core tests (latest snapshot)  # branch protection requires this exact check name
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
-      - name: Locate newest FaceForge snapshot directory
-        id: snap
-        shell: pwsh
-        run: |
-          $dir = Get-ChildItem -Directory -Filter "FaceForge *" |
-            Sort-Object { [version](($_.Name -replace '[^0-9.]', '').Trim('.')) } |
-            Select-Object -Last 1
-          if (-not $dir) { throw "No 'FaceForge <version>' directory found at repo root." }
-          Write-Host "Using snapshot: $($dir.Name)"
-          "path=$($dir.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-
-      - name: Restore + build FaceForge.Core
-        run: |
-          dotnet restore "${{ steps.snap.outputs.path }}/src/FaceForge.Core/FaceForge.Core.csproj" --nologo
-          dotnet build "${{ steps.snap.outputs.path }}/src/FaceForge.Core/FaceForge.Core.csproj" -c Release --no-restore --nologo
-
       - name: Web bundle + core tests + Desktop (build.ps1)
         shell: pwsh
         run: |
-          # Desktop csproj requires Resources/FaceForge.WebBundle.zip from the snapshot's build.ps1.
-          pwsh -File "${{ steps.snap.outputs.path }}/build.ps1" -Configuration Release
+          # Desktop csproj requires Resources/FaceForge.WebBundle.zip from build.ps1.
+          pwsh -File "app/build.ps1" -Configuration Release
 
   browser:
     name: Browser QA (layout + analysis flow)
@@ -59,19 +43,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Locate newest FaceForge snapshot directory
-        id: snap
-        shell: pwsh
-        run: |
-          $dir = Get-ChildItem -Directory -Filter "FaceForge *" |
-            Sort-Object { [version](($_.Name -replace '[^0-9.]', '').Trim('.')) } |
-            Select-Object -Last 1
-          if (-not $dir) { throw "No 'FaceForge <version>' directory found at repo root." }
-          Write-Host "Using snapshot: $($dir.Name)"
-          "path=$($dir.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "web=$($dir.Name)/src/FaceForge.Web" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-
-      # The runner image does not preinstall pnpm; the snapshot pins it through packageManager.
+      # The runner image does not preinstall pnpm; package.json pins it through packageManager.
       - name: Enable pnpm
         shell: pwsh
         run: |
@@ -81,19 +53,19 @@ jobs:
 
       - name: Install web dependencies and Chromium
         shell: pwsh
-        working-directory: ${{ steps.snap.outputs.web }}
+        working-directory: app/src/FaceForge.Web
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install chromium
 
       - name: Build the web bundle
         shell: pwsh
-        working-directory: ${{ steps.snap.outputs.web }}
+        working-directory: app/src/FaceForge.Web
         run: pnpm build
 
       - name: Serve the built bundle
         shell: pwsh
-        working-directory: ${{ steps.snap.outputs.web }}
+        working-directory: app/src/FaceForge.Web
         run: |
           Start-Process -FilePath "pnpm.cmd" -ArgumentList @("exec","vite","preview","--port","4173","--strictPort") -WindowStyle Hidden
           for ($i = 0; $i -lt 60; $i++) {
@@ -107,11 +79,11 @@ jobs:
       # 0.24.2 shipped a broken layout with every other gate green; this is the gate that would have caught it.
       - name: Layout QA (1366x768 at 100% and 125%, 1280x720, 1536x960)
         shell: pwsh
-        run: node "${{ steps.snap.outputs.path }}/qa/layout-qa.mjs"
+        run: node "app/qa/layout-qa.mjs"
 
       - name: Analysis flow QA (photo -> preset)
         shell: pwsh
-        run: node "${{ steps.snap.outputs.path }}/qa/browser-qa.mjs"
+        run: node "app/qa/browser-qa.mjs"
 
       - name: Upload QA artifacts
         if: always()
@@ -119,8 +91,8 @@ jobs:
         with:
           name: faceforge-qa
           path: |
-            ${{ steps.snap.outputs.path }}/qa/layout-*.png
-            ${{ steps.snap.outputs.path }}/qa/layout-qa-report.json
-            ${{ steps.snap.outputs.path }}/qa/render-*.png
-            ${{ steps.snap.outputs.path }}/qa/browser-qa-report.json
+            app/qa/layout-*.png
+            app/qa/layout-qa-report.json
+            app/qa/render-*.png
+            app/qa/browser-qa-report.json
           if-no-files-found: warn

@@ -5,6 +5,15 @@ gate below is out of game; the one still missing is a RaceMenu load.
 
 0.24.3 is the last release on the pre-0.25 measuring method. Its validation section is kept for reference after the 0.25.0 ones.
 
+## 2026-12-22 - 0.28.0 (.NET 10, not packaged yet)
+
+- `app\build.ps1`: 162 frontend tests, 147 native assertions, desktop build with 0 warnings, 28 s.
+- The built app (`bin\Release`, runtime 10.0.16) was started with the debugging port open and
+  `packaged-app-check.mjs` run against it on a real install: the interface loaded, the install was indexed, the
+  synthetic portrait analysed, outside requests were refused, navigation was blocked, and it closed with exit 0.
+- `layout-qa.mjs` (four window sizes) and `browser-qa.mjs` pass against the built bundle, no outside request.
+- Not checked: the single-file EXE and the ZIP, `package.ps1`, an export, anything in game.
+
 ## 2026-11-14 - 0.27.0
 
 PASS, with the limits listed at the end.
@@ -221,17 +230,12 @@ asserted from the stylesheet.
 - **In-game likeness is untested**, as in every prior release. The EFM warning addresses a known
   silent-failure path; it does not close the open report of a generic result with EFM present.
 
-## Standing gap
-
-`qa/browser-qa.mjs` is not part of `build.ps1`. A CSS change can therefore reach a published
-build with every gate green, which is exactly how 0.24.2 shipped.
-
 
 ## FaceForge 0.25.0 (in progress) -- 2026-10-30
 
 - Overlay of GitHub PR #1 onto 0.24.3: `tsc -b` clean; vitest 100 passed; native `Core.Tests` 96
   assertions PASS; bench unit tests 9 passed; bench determinism self-check PASS.
-- Phase 0 benchmark numbers: `FaceForge 0.25.0/qa/bench/BASELINE-2026-10-30.json` (see STATE.md).
+- Phase 0 benchmark numbers: `app/qa/bench/BASELINE-2026-10-30.json` (see STATE.md).
 - NOT verified: the desktop app was never launched; no real photograph was run; no in-game RaceMenu
   load; the linear head model is unconfirmed against an F5 export; no EXE built from 0.25.0.
 - Game Data, Vortex staging and installed tools were read-only; High Poly Head.bsa morph files were

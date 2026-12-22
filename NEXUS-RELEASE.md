@@ -3,7 +3,7 @@
 | | |
 |--|--|
 | **Version** | 0.27.0 |
-| **Upload** | `FaceForge 0.27.0\NEXUS-UPLOAD\FaceForge-0.27.0-STANDALONE.zip` |
+| **Upload** | `app\NEXUS-UPLOAD\FaceForge-0.27.0-STANDALONE.zip` |
 | **Size** | 118,566,624 bytes |
 | **SHA-256** | `8172DC6000F2A3556011AC3F8854A0D191C5B6CA7A4A220A2DD3D9870F35DDA3` |
 | **EXE inside** | `FaceForge-0.27.0-STANDALONE.exe`, 125,445,990 bytes, `38967EDE43524C88683F70C8559A92AFDB8F049680B59C3A0F2FC495514E51C1` |
@@ -38,7 +38,7 @@ Summary:
 3. Replace the page description with `NEXUS-DESCRIPTION.bbcode`; set the summary.
 4. Add the changelog entries.
 5. Add images 00-05 in order, hero first. Read the provenance note in the media plan first.
-6. Optional, once you have loaded a 0.27.0 preset in RaceMenu (`FaceForge 0.27.0\qa\RACEMENU-CHECKLIST-0.27.0.md`): add an in-game
+6. Optional, once you have loaded a 0.27.0 preset in RaceMenu (`app\qa\RACEMENU-CHECKLIST.md`): add an in-game
    screenshot to the gallery. Nothing else is pending on the GitHub side.
 
 What was verified for this file, and what was not: `VALIDATION.md`, section "2026-11-13 - 0.27.0".

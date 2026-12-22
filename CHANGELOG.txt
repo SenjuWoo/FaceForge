@@ -2,7 +2,17 @@
 # One living file.
 
 ================================================================================
-## [Unreleased] - 2026-11-26 - README presentation and public proof (no code change)
+## [0.28.0] - 2026-12-22 - .NET 10
+The app moves from .NET 8, whose support ended in November 2026, to .NET 10. The runtime ships inside the
+EXE. Measurement, sliders and presets are unchanged.
+
+For people who build it:
+- One source tree, `app/`. The per-version folders are gone; every released one is in its tag.
+- Building needs the .NET 10 SDK.
+- `docs/RESEARCH.md` collects the measured facts that were spread over the plan, roadmap and state files.
+
+================================================================================
+## [0.27.0 docs] - 2026-11-26 - README presentation and public proof (no code change)
 Docs and QA only; the shipped EXE and ZIP are unchanged, so there is no new tag.
 
 - README rebuilt around real proof: a cover image, a screenshot of the released 0.27.0 EXE fitting a

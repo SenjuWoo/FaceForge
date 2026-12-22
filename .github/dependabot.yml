@@ -7,10 +7,8 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
 
-  # The npm manifest lives in the active snapshot, not the repo root.
-  # Retarget this directory when CURRENT.txt moves.
   - package-ecosystem: npm
-    directory: "/FaceForge 0.27.0/src/FaceForge.Web"
+    directory: "/app/src/FaceForge.Web"
     schedule:
       interval: monthly
     open-pull-requests-limit: 5

@@ -30,7 +30,7 @@ in game. It is a Windows utility that runs **outside** the game: not a plugin, n
 
 ![The packaged FaceForge 0.27.0 EXE after analysing a generated face: the source photo with its landmark mesh and tilt -1.3°, turn 1.3°, nod 4.6°; the dense fit reports a remaining landmark error of 1.5% of eye distance; the installed male Nord head is rendered from the front and in profile with the fitted sliders; the output panel shows Nord · NordRace, male, and the Export Preset Pack button](docs/presentation/app-packaged-fit.png)
 
-<sub>The released 0.27.0 EXE (SHA-256 matches the download), driven over the WebView2 debugging port against a real install, on a generated face (no real person; provenance in <code>FaceForge 0.27.0/qa/SYNTHETIC-FACE.md</code>).</sub>
+<sub>The released 0.27.0 EXE (SHA-256 matches the download), driven over the WebView2 debugging port against a real install, on a generated face (no real person; provenance in <code>app/qa/SYNTHETIC-FACE.md</code>).</sub>
 
 ![Terminal: node qa/synthetic-face-proof.mjs analyses synthetic-face-seed4243.png in the built interface: Analysis complete, pose -1.2° / 1.3° / 4.7°, a FaceForge_Preset.jslot with sections actor, faceTextures, headParts, modNames, mods, morphs, tintInfo and version, 64 EFM sliders written and 60 moved, 7 held at neutral, the largest moves on the lower eye shape and eyelid, 0 outbound requests and 0 page errors](docs/presentation/screenshot-proof.png)
 
@@ -128,7 +128,7 @@ v0.27.0 is the Latest full release on GitHub; this page carries that caveat.
 
 Verified in this tree:
 
-- `FaceForge 0.27.0/` is the ship snapshot (`CURRENT.txt`)
+- `app/` is the source tree the release was built from (`app/VERSION.txt`)
 - 162 frontend tests and 147 native assertions (the native count is tallied at run time)
 - TypeScript clean, .NET Release clean, 0 warnings
 - `qa/browser-qa.mjs` green on one photo analysed three ways (straight, tilted 16°, face at a third of the frame),
@@ -144,7 +144,7 @@ Verified in this tree:
 - The packaged EXE was driven end to end over the WebView2 debugging port: photo, analysis, installed
   hair/eyes/brows/face picked from the real catalogue, then a preset pack whose four head parts carry
   unique HDPT types and whose reshaped export carries 1,793 sculpt deltas. Recipe in
-  `FaceForge 0.27.0/qa/PACKAGED-APP-EXPORT.md`
+  `app/qa/PACKAGED-APP-EXPORT.md`
 
 ![Terminal: pnpm test reports 13 test files and 162 tests passed; the native core test project reports 147 assertions, 1 preset and 4 plugins](docs/presentation/screenshot-tests.png)
 
@@ -161,10 +161,10 @@ Not claimed:
 
 ## Build from source
 
-Ship tree: `FaceForge 0.27.0\`. Needs Node.js 20+ (pnpm via Corepack is fine) and the .NET 8 SDK.
+Source tree: `app\`. Needs Node.js 20+ (pnpm via Corepack is fine) and the .NET 10 SDK.
 
 ```powershell
-cd "FaceForge 0.27.0"
+cd app
 .\build.ps1      # frontend tests, web bundle, native core tests, desktop build
 .\package.ps1    # single-file EXE + release ZIP
 ```
@@ -177,6 +177,10 @@ node qa\synthetic-face-proof.mjs
 ```
 
 ## Recent changes
+
+### 0.28.0
+
+- **.NET 10 inside the EXE.** Support for .NET 8 ended in November 2026. Same measurement, same presets.
 
 ### 0.27.0
 
@@ -221,7 +225,7 @@ Full history: [CHANGELOG.txt](CHANGELOG.txt).
 
 ## Credits
 
-Local face landmarks use MediaPipe Tasks Vision (Apache 2.0). WebView2, React, Vite, and TypeScript are third-party; see [`FaceForge 0.27.0/THIRD_PARTY_NOTICES.md`](FaceForge%200.27.0/THIRD_PARTY_NOTICES.md).
+Local face landmarks use MediaPipe Tasks Vision (Apache 2.0). WebView2, React, Vite, and TypeScript are third-party; see [`app/THIRD_PARTY_NOTICES.md`](app/THIRD_PARTY_NOTICES.md).
 
 Skyrim, RaceMenu, and related names belong to their owners. This project is unofficial.
 
