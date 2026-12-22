@@ -5,7 +5,7 @@ tasks are finished; this file says whether the result is good. Re-assess after
 every release or any change that touches what is scored here.
 
 Version: 0.28.0
-Commit: pending
+Commit: 8d43c4b51792
 Date: 2026-12-22
 Assessor: claude-opus-5-6; scores from the build gate on .NET 10 and the recorded 0.25.0 to 0.27.0 measurements
 Verdict: usable-with-gaps
