@@ -7,6 +7,8 @@ gate below is out of game; the one still missing is a RaceMenu load.
 
 ## 2026-12-22 - 0.28.0 (.NET 10, not packaged yet)
 
+- MediaPipe Tasks Vision 1.5.0 against 1.2.3, `qa/bench/landmarks.mjs` on 44 images: a face in the same 41, largest
+  landmark difference 0.0.
 - `app\build.ps1`: 162 frontend tests, 147 native assertions, desktop build with 0 warnings, 28 s.
 - The built app (`bin\Release`, runtime 10.0.16) was started with the debugging port open and
   `packaged-app-check.mjs` run against it on a real install: the interface loaded, the install was indexed, the

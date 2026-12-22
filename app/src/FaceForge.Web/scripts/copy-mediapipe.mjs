@@ -1,4 +1,4 @@
-import { cp, copyFile, mkdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,10 +10,11 @@ const outputRoot = resolve(root, "public", "mediapipe");
 // 0.25.0-beta.4 embedded MediaPipe 1.2.0's unused no-SIMD runtime (12.9 MB) next to 1.2.2's.
 await rm(resolve(outputRoot, "wasm"), { recursive: true, force: true });
 await mkdir(resolve(outputRoot, "wasm"), { recursive: true });
-await cp(resolve(packageRoot, "wasm"), resolve(outputRoot, "wasm"), {
-  recursive: true,
-  force: true
-});
+// Only the runtime FilesetResolver.forVisionTasks() asks for. The package also ships an ES-module twin
+// and, since 1.5, a mask tracker: 50 MB the EXE would carry for nothing. A missing name fails here.
+for (const file of ["vision_wasm_internal.js", "vision_wasm_internal.wasm"]) {
+  await copyFile(resolve(packageRoot, "wasm", file), resolve(outputRoot, "wasm", file));
+}
 
 for (const candidate of ["LICENSE", "README.md"]) {
   try {

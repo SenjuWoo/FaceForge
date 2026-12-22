@@ -6,7 +6,7 @@
       "id": "mediapipe-tasks-vision",
       "kind": "npm",
       "source": "@mediapipe/tasks-vision",
-      "tested": "1.2.3",
+      "tested": "1.5.0",
       "adopt": "app/src/FaceForge.Web/package.json",
       "note": "The landmark model's runtime: compare landmarks with the old version on the same photos before adopting."
     },

@@ -181,6 +181,7 @@ node qa\synthetic-face-proof.mjs
 ### 0.28.0
 
 - **.NET 10 inside the EXE.** Support for .NET 8 ended in November 2026. Same measurement, same presets.
+- **MediaPipe 1.5.0**, with identical landmarks on 41 test images, and about 15 MB of unused runtime gone.
 
 ### 0.27.0
 

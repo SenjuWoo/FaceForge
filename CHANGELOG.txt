@@ -6,6 +6,10 @@
 The app moves from .NET 8, whose support ended in November 2026, to .NET 10. The runtime ships inside the
 EXE. Measurement, sliders and presets are unchanged.
 
+The landmark library moves from MediaPipe Tasks Vision 1.2.3 to 1.5.0. On 41 test images (renders, generated
+faces and photos) every one of the 468 landmarks came out identical. The app no longer embeds the copies of its
+runtime it never loads, about 15 MB before compression.
+
 For people who build it:
 - One source tree, `app/`. The per-version folders are gone; every released one is in its tag.
 - Building needs the .NET 10 SDK.
