@@ -1,10 +1,9 @@
 # FaceForge state
 
-- **In the tree:** 0.28.0, the move from .NET 8 to .NET 10 (support for .NET 8 ended in November 2026). Built, tested
-  and run unpackaged on a real install; not packaged and not released.
-- **Released:** 0.27.0, tag `v0.27.0`, GitHub Latest. Rollback: `v0.26.0`.
-- **Release files:** EXE 125,445,990 bytes, SHA-256 `38967EDE43524C88683F70C8559A92AFDB8F049680B59C3A0F2FC495514E51C1`;
-  ZIP 118,566,624 bytes, SHA-256 `8172DC6000F2A3556011AC3F8854A0D191C5B6CA7A4A220A2DD3D9870F35DDA3`.
+- **Released:** 0.28.0, tag `v0.28.0`, GitHub Latest: the move from .NET 8 (support ended November 2026) to .NET 10. Rollback: `v0.27.0`.
+- **Release files:** EXE 116,759,655 bytes, SHA-256 `3CDFD4400F0AAD20B671EF5065B077464F75DEBBC4FD64318D25509AD85C7542`;
+  ZIP 109,734,627 bytes, SHA-256 `CE74C9143108A5612C91E64704D274EB07024BB3EAFB401923816EBC2BD1674B`.
+  `app/qa/packaged-app-check.mjs` passed against the EXE from the ZIP (analysis ran, no outbound request, no navigation).
 - **What it is:** a Windows app (React + WebView2 in WPF, .NET 10) that turns a photo into an editable
   RaceMenu preset. It has no command line; `app/qa/PACKAGED-APP-EXPORT.md` shows how to drive the EXE.
 

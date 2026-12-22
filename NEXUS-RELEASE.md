@@ -2,12 +2,12 @@
 
 | | |
 |--|--|
-| **Version** | 0.27.0 |
-| **Upload** | `app\NEXUS-UPLOAD\FaceForge-0.27.0-STANDALONE.zip` |
-| **Size** | 118,566,624 bytes |
-| **SHA-256** | `8172DC6000F2A3556011AC3F8854A0D191C5B6CA7A4A220A2DD3D9870F35DDA3` |
-| **EXE inside** | `FaceForge-0.27.0-STANDALONE.exe`, 125,445,990 bytes, `38967EDE43524C88683F70C8559A92AFDB8F049680B59C3A0F2FC495514E51C1` |
-| **GitHub** | https://github.com/SenjuWoo/FaceForge/releases/tag/v0.27.0 (same bytes; full release, Latest) |
+| **Version** | 0.28.0 |
+| **Upload** | `app\NEXUS-UPLOAD\FaceForge-0.28.0-STANDALONE.zip` |
+| **Size** | 109,734,627 bytes |
+| **SHA-256** | `CE74C9143108A5612C91E64704D274EB07024BB3EAFB401923816EBC2BD1674B` |
+| **EXE inside** | `FaceForge-0.28.0-STANDALONE.exe`, 116,759,655 bytes, `3CDFD4400F0AAD20B671EF5065B077464F75DEBBC4FD64318D25509AD85C7542` |
+| **GitHub** | https://github.com/SenjuWoo/FaceForge/releases/tag/v0.28.0 (same bytes; full release, Latest) |
 | **On Nexus now** | Check the page: if the last Nexus file is older than 0.26.0, paste every block of the changelog file. |
 
 ## What to paste where

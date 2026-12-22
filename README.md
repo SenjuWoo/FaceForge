@@ -37,10 +37,10 @@ in game. It is a Windows utility that runs **outside** the game: not a plugin, n
 ## Install
 
 Download the latest release from **[Releases](https://github.com/SenjuWoo/FaceForge/releases/latest)**
-(currently [v0.27.0](https://github.com/SenjuWoo/FaceForge/releases/tag/v0.27.0)).
+(currently [v0.28.0](https://github.com/SenjuWoo/FaceForge/releases/tag/v0.28.0)).
 
 1. Unzip **anywhere on the PC** (Desktop, Documents, a tools folder).
-2. Double-click **`FaceForge-0.27.0-STANDALONE.exe`**.
+2. Double-click **`FaceForge-0.28.0-STANDALONE.exe`**.
 3. **Do not** drop the EXE into `Skyrim Special Edition\Data`.
 4. **Do not** add this zip as a Vortex or MO2 mod for Skyrim.
 
@@ -124,7 +124,7 @@ flowchart TD
 
 **Beta.** Everything below was produced out of game. No FaceForge preset has been loaded in RaceMenu
 and looked at by a person, so the in-game appearance, colours, head parts and sculpt are unverified.
-v0.27.0 is the Latest full release on GitHub; this page carries that caveat.
+v0.28.0 is the Latest full release on GitHub; this page carries that caveat.
 
 Verified in this tree:
 
@@ -137,7 +137,7 @@ Verified in this tree:
   a CI job, not a manual step
 - `qa/synthetic-face-proof.mjs` analyses a generated face in the built interface and exports a preset with
   no outbound request (the terminal shot above)
-- Packaged `FaceForge-0.27.0-STANDALONE.exe` (FileVersion 0.27.0.0)
+- Packaged `FaceForge-0.28.0-STANDALONE.exe` (FileVersion 0.28.0.0)
 - The download ZIP was extracted and its EXE driven: a photo analyses, the interface cannot open a
   network connection (page policy plus a host filter, probed against the landmark library's logging
   endpoint), and the window refuses to navigate elsewhere. `qa/packaged-app-check.mjs` repeats it
@@ -221,8 +221,8 @@ node qa\synthetic-face-proof.mjs
 
 Full history: [CHANGELOG.txt](CHANGELOG.txt).
 
-0.27.0 EXE: 125,445,990 bytes. SHA-256: `38967EDE43524C88683F70C8559A92AFDB8F049680B59C3A0F2FC495514E51C1`.
-0.27.0 Zip: 118,566,624 bytes. SHA-256: `8172DC6000F2A3556011AC3F8854A0D191C5B6CA7A4A220A2DD3D9870F35DDA3`.
+0.28.0 EXE: 116,759,655 bytes. SHA-256: `3CDFD4400F0AAD20B671EF5065B077464F75DEBBC4FD64318D25509AD85C7542`.
+0.28.0 Zip: 109,734,627 bytes. SHA-256: `CE74C9143108A5612C91E64704D274EB07024BB3EAFB401923816EBC2BD1674B`.
 
 ## Credits
 
