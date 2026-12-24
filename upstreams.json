@@ -14,7 +14,7 @@
       "id": "webview2",
       "kind": "manual",
       "source": "Microsoft.Web.WebView2 (NuGet)",
-      "tested": "1.0.4078.44",
+      "tested": "1.0.4402.50",
       "adopt": "app/src/FaceForge.Desktop/FaceForge.Desktop.csproj",
       "note": "Hosts the interface."
     },
