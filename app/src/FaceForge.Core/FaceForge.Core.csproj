@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.47.4" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.55.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <!-- Some SSE .bsa archives (High Poly Head) compress their morph .tri files with LZ4, which .NET
          has no built-in decoder for. -->
