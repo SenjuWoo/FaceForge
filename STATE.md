@@ -7,6 +7,11 @@
 - **What it is:** a Windows app (React + WebView2 in WPF, .NET 10) that turns a photo into an editable
   RaceMenu preset. It has no command line; `app/qa/PACKAGED-APP-EXPORT.md` shows how to drive the EXE.
 
+- **On main, not released:** library updates since 0.28.0 (BCnEncoder.Net 2.3.0, K4os LZ4 Streams 1.3.10,
+  WebView2 1.0.4402.50; build side: TypeScript 7.1.2, Vite React plugin 6.3.1, Playwright 1.66.1). BC and LZ4 decoding was
+  equal to the old versions on the same generated data (2026-12-23). They ship with the next release; run
+  `packaged-app-check.mjs` on that EXE. Mutagen stays at 0.47.4 until the comparison in `PLAN.md`.
+
 ## Layout (since 2026-12-22)
 
 One source tree in `app/`; the version is the first line of `app/VERSION.txt`. Before that, every version

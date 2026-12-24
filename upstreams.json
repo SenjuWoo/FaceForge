@@ -19,6 +19,16 @@
       "note": "Hosts the interface."
     },
     {
+      "id": "mutagen",
+      "kind": "manual",
+      "source": "Mutagen.Bethesda.Skyrim (NuGet)",
+      "tested": "0.47.4",
+      "adopt": "app/src/FaceForge.Core/FaceForge.Core.csproj",
+      "hold": "0.55.0 waits for a comparison: the head-part, form-list and race output of one installed game must be equal under both versions.",
+      "hold_at": "0.55.0",
+      "note": "Reads plugin records; the app never writes a plugin, and the core tests hold no real records."
+    },
+    {
       "id": "dotnet-sdk",
       "kind": "manual",
       "source": ".NET 10 SDK",
