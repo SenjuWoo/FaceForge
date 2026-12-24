@@ -303,8 +303,10 @@ public sealed class EnvironmentCatalog
         // there. What each record *is* is still decided by its own HDPT Type subrecord.
         // The HDPT presence check is read-only file IO, so it parallelises across a large load order.
         // The actual parse stays serial: HeadPartCatalog.Read mutates the shared record index.
+        // AsOrdered: the last plugin that overrides a form list wins, so the order must not change per run.
         var candidates = deployedPlugins
             .AsParallel()
+            .AsOrdered()
             .WithCancellation(cancellationToken)
             .Where(pair => view.TryResolve(pair.Key, out var path) &&
                            PluginHeaderReader.ContainsHeadParts(path))

@@ -10,7 +10,9 @@
 - **On main, not released:** library updates since 0.28.0 (BCnEncoder.Net 2.3.0, K4os LZ4 Streams 1.3.10,
   WebView2 1.0.4402.50; build side: TypeScript 7.1.2, Vite React plugin 6.3.1, Playwright 1.66.1). BC and LZ4 decoding was
   equal to the old versions on the same generated data (2026-12-23). They ship with the next release; run
-  `packaged-app-check.mjs` on that EXE. Mutagen stays at 0.47.4 until the comparison in `PLAN.md`.
+  `packaged-app-check.mjs` on that EXE. Mutagen 0.55.0: head parts, form lists and races of one installed game were equal
+  under both versions (`VALIDATION.md`, 2026-12-24). Plugins are now always read in the same order; before, two mods that
+  change the same race list could give different valid races from one run to the next.
 
 ## Layout (since 2026-12-22)
 

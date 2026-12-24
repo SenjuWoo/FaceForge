@@ -4,7 +4,6 @@ Open rows only. Finished work: `CHANGELOG.txt`, tags and Git. Measured backgroun
 
 | Row | Status | Who | Done when |
 |---|---|---|---|
-| Mutagen 0.55.0 (pull request #35) | pending | agent, needs the installed game | Head-part, form-list and race output of one install is equal record by record under 0.47.4 and 0.55.0 |
 | Load a 0.27.0 preset in RaceMenu (`app/qa/RACEMENU-CHECKLIST.md`) | pending | owner, in game | Likeness, colours, head parts and sculpt judged from screenshots |
 | Upload 0.27.0 to Nexus (`NEXUS-RELEASE.md`) and the GitHub social preview | pending | owner | Page shows 0.27.0 |
 | Real angle photos (25-45 degrees, both sides) of one person | pending | owner supplies, agent measures | Turn limits confirmed on photos, not only on renders |

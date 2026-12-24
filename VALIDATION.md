@@ -280,3 +280,10 @@ asserted from the stylesheet.
 - Packaged EXE launched with PATH cut to `C:\Windows\system32;C:\Windows` and stayed up for 8 s.
 - CI on GitHub (`Build + run core tests (latest snapshot)`) passed on the pushed SHA.
 
+## 2026-12-24 - Mutagen 0.47.4 against 0.55.0
+
+FaceForge's own reading code, built once with each version, read every plugin of one installed game that holds head
+parts: 323 plugins, 19,856 head parts, 10 playable races. Head parts, form lists and races were equal line by line, no plugin gave an
+error, and a second run of the old version equalled the first. Without a `plugins.txt` the result was the same. The
+game folder was opened for reading only; sizes and dates of all plugins and archives were unchanged.
+Not covered: Mod Organizer 2, a game in another language (5 of the 323 plugins are localized).
